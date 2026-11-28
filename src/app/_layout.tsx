@@ -14,10 +14,8 @@
   ├── new-expense  (modal)           /new-expense  covers the tabs
   └── +not-found
 */
-
-import { FontSize } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
-import { Link, Stack } from "expo-router";
+import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 
 export default function RootLayout() {
@@ -34,25 +32,8 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: theme.background },
         }}
       >
-        <Stack.Screen
-          name="(tabs)/(expenses)/index"
-          options={{
-            title: "Expenses",
-            headerRight: () => (
-              <Link
-                href="/about"
-                style={{ color: theme.primary, fontSize: FontSize.body }}
-              >
-                About
-              </Link>
-            ),
-          }}
-        />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="about" options={{ title: "About" }} />
-        <Stack.Screen
-          name="(tabs)/(expenses)/expense/[id]"
-          options={{ title: "" }}
-        />
       </Stack>
     </>
   );
