@@ -35,7 +35,7 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen
-          name="index"
+          name="(tabs)/(expenses)/index"
           options={{
             title: "Expenses",
             headerRight: () => (
@@ -49,7 +49,10 @@ export default function RootLayout() {
           }}
         />
         <Stack.Screen name="about" options={{ title: "About" }} />
-        <Stack.Screen name="expense/[id]" options={{ title: "" }} />
+        <Stack.Screen
+          name="(tabs)/(expenses)/expense/[id]"
+          options={{ title: "" }}
+        />
       </Stack>
     </>
   );
