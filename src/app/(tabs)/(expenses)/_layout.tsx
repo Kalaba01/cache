@@ -4,6 +4,10 @@ import { useTheme } from "@/hooks/use-theme";
 import { Link, Stack } from "expo-router";
 import { View } from "react-native";
 
+export const unstable_settings = {
+  initialRouteName: "index",
+};
+
 export default function ExpensesLayout() {
   const theme = useTheme();
   const headerOptions = useHeaderOptions();
