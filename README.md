@@ -8,6 +8,10 @@ Cache is an app for keeping track of your spending. Write down what you paid for
 | ------------------------------------------ | ---------------------------------------- |
 | ![Home in light mode](docs/home-light.jpg) | ![Home in dark mode](docs/home-dark.jpg) |
 
+| Expenses                               | Summary                              | Profile                              |
+| -------------------------------------- | ------------------------------------ | ------------------------------------ |
+| ![Expenses tab](docs/tab-expenses.jpg) | ![Summary tab](docs/tab-summary.jpg) | ![Profile tab](docs/tab-profile.jpg) |
+
 ## Run the project
 
 Requires Expo Go on SDK 58.
@@ -30,10 +34,10 @@ npx expo start
 - [x] Long press an expense to delete it, with a confirmation first (not saved yet)
 - [x] Tap an expense to see all its details
 - [x] A friendly page for wrong links, and details that open straight from a link
+- [x] Three tabs: Expenses, Summary and Profile
+- [x] See a monthly summary by category, and move between months
+- [x] Pick a currency (BAM, EUR or USD) (not saved yet)
+- [ ] Add and edit expenses, with checks on the form (the Add screen is there, the form comes next)
 - [ ] Log in and sign up with email and password
-- [ ] Add and edit expenses, with checks on the form
 - [ ] Attach a receipt photo from the camera or gallery
-- [ ] See a monthly summary by category
-- [ ] Three tabs: Expenses, Summary and Profile
 - [ ] Save expenses online so they follow your account
-- [ ] Pick a currency (BAM, EUR or USD)
