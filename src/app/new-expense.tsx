@@ -8,9 +8,18 @@ import { today } from "@/utils/format";
 import type { ExpenseFormErrors } from "@/utils/validate-expense";
 import { validateExpense } from "@/utils/validate-expense";
 import { Stack, useRouter } from "expo-router";
+import { useHeaderHeight } from "expo-router/react-navigation";
 import { useRef, useState } from "react";
 import type { TextInputInstance } from "react-native";
-import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import {
+  KeyboardAvoidingView,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 function emptyValues(): ExpenseFormValues {
@@ -28,6 +37,7 @@ export default function NewExpenseScreen() {
   const theme = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const headerHeight = useHeaderHeight();
   const [values, setValues] = useState<ExpenseFormValues>(emptyValues);
   const [submitted, setSubmitted] = useState(false);
   const dateRef = useRef<TextInputInstance>(null);
@@ -76,115 +86,127 @@ export default function NewExpenseScreen() {
           ),
         }}
       />
-      <View
-        style={[styles.screen, { paddingBottom: Spacing.md + insets.bottom }]}
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior="padding"
+        keyboardVerticalOffset={headerHeight}
       >
-        <View style={styles.fields}>
-          <FormField
-            label="Title"
-            placeholder="Groceries"
-            value={values.title}
-            onChangeText={(text) => set("title", text)}
-            error={shown.title}
-            autoCapitalize="sentences"
-            returnKeyType="next"
-            submitBehavior="submit"
-            onSubmitEditing={() => dateRef.current?.focus()}
-          />
-          <FormField
-            ref={dateRef}
-            label="Date (YYYY-MM-DD)"
-            placeholder="2026-10-23"
-            value={values.date}
-            onChangeText={(text) => set("date", text)}
-            error={shown.date}
-            keyboardType="numbers-and-punctuation"
-            autoCapitalize="none"
-            autoCorrect={false}
-            returnKeyType="next"
-            submitBehavior="submit"
-            onSubmitEditing={() => amountRef.current?.focus()}
-          />
-          <FormField
-            ref={amountRef}
-            label="Amount (KM)"
-            placeholder="0.00"
-            value={values.amount}
-            onChangeText={(text) => set("amount", text)}
-            error={shown.amount}
-            keyboardType="decimal-pad"
-            returnKeyType="done"
-          />
+        <ScrollView
+          contentContainerStyle={[
+            styles.screen,
+            { paddingBottom: Spacing.md + insets.bottom },
+          ]}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+        >
+          <View style={styles.fields}>
+            <FormField
+              label="Title"
+              placeholder="Groceries"
+              value={values.title}
+              onChangeText={(text) => set("title", text)}
+              error={shown.title}
+              autoCapitalize="sentences"
+              returnKeyType="next"
+              submitBehavior="submit"
+              onSubmitEditing={() => dateRef.current?.focus()}
+            />
+            <FormField
+              ref={dateRef}
+              label="Date (YYYY-MM-DD)"
+              placeholder="2026-10-23"
+              value={values.date}
+              onChangeText={(text) => set("date", text)}
+              error={shown.date}
+              keyboardType="numbers-and-punctuation"
+              autoCapitalize="none"
+              autoCorrect={false}
+              returnKeyType="next"
+              submitBehavior="submit"
+              onSubmitEditing={() => amountRef.current?.focus()}
+            />
+            <FormField
+              ref={amountRef}
+              label="Amount (KM)"
+              placeholder="0.00"
+              value={values.amount}
+              onChangeText={(text) => set("amount", text)}
+              error={shown.amount}
+              keyboardType="decimal-pad"
+              returnKeyType="done"
+            />
 
-          <View style={styles.group}>
-            <Text style={[styles.groupLabel, { color: theme.text }]}>
-              Category
-            </Text>
-            <View style={styles.chips}>
-              {CATEGORIES.map((c) => (
-                <FilterChip
-                  key={c}
-                  label={c}
-                  selected={values.category === c}
-                  onPress={() => set("category", c)}
-                />
-              ))}
-            </View>
-            {shown.category ? (
-              <Text style={[styles.error, { color: theme.danger }]}>
-                {shown.category}
+            <View style={styles.group}>
+              <Text style={[styles.groupLabel, { color: theme.text }]}>
+                Category
               </Text>
+              <View style={styles.chips}>
+                {CATEGORIES.map((c) => (
+                  <FilterChip
+                    key={c}
+                    label={c}
+                    selected={values.category === c}
+                    onPress={() => set("category", c)}
+                  />
+                ))}
+              </View>
+              {shown.category ? (
+                <Text style={[styles.error, { color: theme.danger }]}>
+                  {shown.category}
+                </Text>
+              ) : null}
+            </View>
+
+            <View style={styles.switchRow}>
+              <Text style={[styles.groupLabel, { color: theme.text }]}>
+                Add a note
+              </Text>
+              <Switch
+                value={values.hasNote}
+                onValueChange={(on) => set("hasNote", on)}
+                trackColor={{ false: theme.border, true: theme.primary }}
+                ios_backgroundColor={theme.border}
+                accessibilityLabel="Add a note"
+              />
+            </View>
+
+            {values.hasNote ? (
+              <FormField
+                label="Note"
+                placeholder="Weekly shopping"
+                value={values.note}
+                onChangeText={(text) => set("note", text)}
+                error={shown.note}
+                autoCapitalize="sentences"
+                multiline
+                style={styles.note}
+              />
             ) : null}
           </View>
 
-          <View style={styles.switchRow}>
-            <Text style={[styles.groupLabel, { color: theme.text }]}>
-              Add a note
+          <Pressable
+            onPress={save}
+            accessibilityRole="button"
+            style={({ pressed }) => [
+              styles.button,
+              { backgroundColor: theme.primary },
+              pressed && styles.pressed,
+            ]}
+          >
+            <Text style={[styles.buttonText, { color: theme.onPrimary }]}>
+              Save expense
             </Text>
-            <Switch
-              value={values.hasNote}
-              onValueChange={(on) => set("hasNote", on)}
-              trackColor={{ false: theme.border, true: theme.primary }}
-              ios_backgroundColor={theme.border}
-              accessibilityLabel="Add a note"
-            />
-          </View>
-
-          {values.hasNote ? (
-            <FormField
-              label="Note"
-              placeholder="Weekly shopping"
-              value={values.note}
-              onChangeText={(text) => set("note", text)}
-              error={shown.note}
-              autoCapitalize="sentences"
-              multiline
-              style={styles.note}
-            />
-          ) : null}
-        </View>
-
-        <Pressable
-          onPress={save}
-          accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.button,
-            { backgroundColor: theme.primary },
-            pressed && styles.pressed,
-          ]}
-        >
-          <Text style={[styles.buttonText, { color: theme.onPrimary }]}>
-            Save expense
-          </Text>
-        </Pressable>
-      </View>
+          </Pressable>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   screen: {
-    flex: 1,
+    flexGrow: 1,
     padding: Spacing.md,
     gap: Spacing.lg,
     justifyContent: "space-between",
@@ -200,6 +222,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   error: { fontSize: FontSize.small },
+  cancel: { paddingRight: Spacing.md },
   headerButton: { fontSize: FontSize.body },
   button: {
     paddingVertical: Spacing.sm + 4,
@@ -208,5 +231,4 @@ const styles = StyleSheet.create({
   },
   buttonText: { fontSize: FontSize.body, fontWeight: "bold" },
   pressed: { opacity: 0.6 },
-  cancel: { paddingRight: Spacing.md },
 });
