@@ -19,3 +19,12 @@ export type Expense = {
   note?: string;
   receiptUri?: string;
 };
+
+export type ExpenseFormValues = {
+  title: string;
+  date: string;
+  amount: string;
+  category: Category | null;
+  hasNote: boolean;
+  note: string;
+};

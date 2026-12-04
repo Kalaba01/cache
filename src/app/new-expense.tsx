@@ -1,14 +1,36 @@
 import FormField from "@/components/FormField";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
+import type { ExpenseFormValues } from "@/types";
+import { today } from "@/utils/format";
 import { Stack, useRouter } from "expo-router";
+import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+function emptyValues(): ExpenseFormValues {
+  return {
+    title: "",
+    date: today(),
+    amount: "",
+    category: null,
+    hasNote: false,
+    note: "",
+  };
+}
 
 export default function NewExpenseScreen() {
   const theme = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const [values, setValues] = useState<ExpenseFormValues>(emptyValues);
+
+  function set<K extends keyof ExpenseFormValues>(
+    key: K,
+    value: ExpenseFormValues[K],
+  ) {
+    setValues((v) => ({ ...v, [key]: value }));
+  }
 
   function close() {
     if (router.canGoBack()) {
@@ -16,6 +38,10 @@ export default function NewExpenseScreen() {
     } else {
       router.replace("/");
     }
+  }
+
+  function save() {
+    console.log(values);
   }
 
   return (
@@ -35,15 +61,33 @@ export default function NewExpenseScreen() {
         style={[styles.screen, { paddingBottom: Spacing.md + insets.bottom }]}
       >
         <View style={styles.fields}>
-          <FormField label="Title" placeholder="Groceries" />
+          <FormField
+            label="Title"
+            placeholder="Groceries"
+            value={values.title}
+            onChangeText={(text) => set("title", text)}
+          />
+          <FormField
+            label="Date (YYYY-MM-DD)"
+            placeholder="2026-10-23"
+            value={values.date}
+            onChangeText={(text) => set("date", text)}
+          />
           <FormField
             label="Amount (KM)"
-            placeholder="0"
-            error="Amount must be greater than 0"
+            placeholder="0.00"
+            value={values.amount}
+            onChangeText={(text) => set("amount", text)}
+          />
+          <FormField
+            label="Note"
+            placeholder="Weekly shopping"
+            value={values.note}
+            onChangeText={(text) => set("note", text)}
           />
         </View>
         <Pressable
-          onPress={close}
+          onPress={save}
           accessibilityRole="button"
           style={({ pressed }) => [
             styles.button,
@@ -52,7 +96,7 @@ export default function NewExpenseScreen() {
           ]}
         >
           <Text style={[styles.buttonText, { color: theme.onPrimary }]}>
-            Done
+            Save expense
           </Text>
         </Pressable>
       </View>
