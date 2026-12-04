@@ -23,3 +23,15 @@ export async function saveExpense(
   expenses.push(expense);
   return expense;
 }
+
+export async function updateExpense(
+  id: string,
+  input: Omit<Expense, "id">,
+): Promise<Expense> {
+  await wait(600);
+  const index = expenses.findIndex((expense) => expense.id === id);
+  if (index === -1) throw new Error("Expense not found");
+  const updated: Expense = { ...input, id };
+  expenses[index] = updated;
+  return updated;
+}

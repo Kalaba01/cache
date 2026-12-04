@@ -35,6 +35,10 @@ export default function RootLayout() {
           name="new-expense"
           options={{ presentation: "modal", title: "New expense" }}
         />
+        <Stack.Screen
+          name="edit-expense/[id]"
+          options={{ presentation: "modal", title: "Edit expense" }}
+        />
       </Stack>
     </>
   );

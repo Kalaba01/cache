@@ -3,14 +3,27 @@ import ExpenseDetails from "@/components/ExpenseDetails";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { getExpense } from "@/data/api";
 import { useTheme } from "@/hooks/use-theme";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import {
+  Link,
+  Stack,
+  useFocusEffect,
+  useLocalSearchParams,
+  useRouter,
+} from "expo-router";
+import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text } from "react-native";
 
 export default function ExpenseDetailsScreen() {
   const theme = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const expense = getExpense(id);
+  const [expense, setExpense] = useState(() => getExpense(id));
+
+  useFocusEffect(
+    useCallback(() => {
+      setExpense(getExpense(id));
+    }, [id]),
+  );
 
   function backToList() {
     if (router.canGoBack()) {
@@ -34,7 +47,22 @@ export default function ExpenseDetailsScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: expense.title }} />
+      <Stack.Screen
+        options={{
+          title: expense.title,
+          headerRight: () => (
+            <Link
+              href={{
+                pathname: "/edit-expense/[id]",
+                params: { id: expense.id },
+              }}
+              style={[styles.headerLink, { color: theme.primary }]}
+            >
+              Edit
+            </Link>
+          ),
+        }}
+      />
       <ExpenseDetails expense={expense}>
         <Pressable
           onPress={backToList}
@@ -55,6 +83,7 @@ export default function ExpenseDetailsScreen() {
 }
 
 const styles = StyleSheet.create({
+  headerLink: { fontSize: FontSize.body, fontWeight: "bold" },
   button: {
     paddingVertical: Spacing.sm + 4,
     borderRadius: Radius.pill,

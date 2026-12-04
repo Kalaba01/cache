@@ -47,7 +47,7 @@ npx expo start
 - [x] Three tabs: Expenses, Summary and Profile
 - [x] See a monthly summary by category, and move between months
 - [x] Pick a currency (BAM, EUR or USD) (not saved yet)
-- [ ] Add and edit expenses, with checks on the form (the Add screen is there, the form comes next)
+- [x] Add and edit expenses, with checks on the form (not saved after a restart yet)
 - [ ] Log in and sign up with email and password
 - [ ] Attach a receipt photo from the camera or gallery
 - [ ] Save expenses online so they follow your account

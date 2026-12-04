@@ -24,3 +24,14 @@ export function formToExpense(values: ExpenseFormValues): Omit<Expense, "id"> {
     note: values.hasNote && note ? note : undefined,
   };
 }
+
+export function toFormValues(expense: Expense): ExpenseFormValues {
+  return {
+    title: expense.title,
+    date: expense.date,
+    amount: expense.amount.toFixed(2),
+    category: expense.category,
+    hasNote: Boolean(expense.note),
+    note: expense.note ?? "",
+  };
+}
