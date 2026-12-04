@@ -4,7 +4,8 @@ import { useTheme } from "@/hooks/use-theme";
 import type { ExpenseFormValues } from "@/types";
 import { today } from "@/utils/format";
 import { Stack, useRouter } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import type { TextInputInstance } from "react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -24,6 +25,8 @@ export default function NewExpenseScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [values, setValues] = useState<ExpenseFormValues>(emptyValues);
+  const dateRef = useRef<TextInputInstance>(null);
+  const amountRef = useRef<TextInputInstance>(null);
 
   function set<K extends keyof ExpenseFormValues>(
     key: K,
@@ -66,24 +69,41 @@ export default function NewExpenseScreen() {
             placeholder="Groceries"
             value={values.title}
             onChangeText={(text) => set("title", text)}
+            autoCapitalize="sentences"
+            returnKeyType="next"
+            submitBehavior="submit"
+            onSubmitEditing={() => dateRef.current?.focus()}
           />
           <FormField
+            ref={dateRef}
             label="Date (YYYY-MM-DD)"
             placeholder="2026-10-23"
             value={values.date}
             onChangeText={(text) => set("date", text)}
+            keyboardType="numbers-and-punctuation"
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="next"
+            submitBehavior="submit"
+            onSubmitEditing={() => amountRef.current?.focus()}
           />
           <FormField
+            ref={amountRef}
             label="Amount (KM)"
             placeholder="0.00"
             value={values.amount}
             onChangeText={(text) => set("amount", text)}
+            keyboardType="decimal-pad"
+            returnKeyType="done"
           />
           <FormField
             label="Note"
             placeholder="Weekly shopping"
             value={values.note}
             onChangeText={(text) => set("note", text)}
+            autoCapitalize="sentences"
+            multiline
+            style={styles.note}
           />
         </View>
         <Pressable
@@ -112,6 +132,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   fields: { gap: Spacing.md },
+  note: { minHeight: 96, textAlignVertical: "top" },
   headerButton: { fontSize: FontSize.body },
   button: {
     paddingVertical: Spacing.sm + 4,
