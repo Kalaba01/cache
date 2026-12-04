@@ -5,6 +5,8 @@ import { useTheme } from "@/hooks/use-theme";
 import type { ExpenseFormValues } from "@/types";
 import { CATEGORIES } from "@/types";
 import { today } from "@/utils/format";
+import type { ExpenseFormErrors } from "@/utils/validate-expense";
+import { validateExpense } from "@/utils/validate-expense";
 import { Stack, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import type { TextInputInstance } from "react-native";
@@ -27,8 +29,12 @@ export default function NewExpenseScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [values, setValues] = useState<ExpenseFormValues>(emptyValues);
+  const [submitted, setSubmitted] = useState(false);
   const dateRef = useRef<TextInputInstance>(null);
   const amountRef = useRef<TextInputInstance>(null);
+
+  const errors = validateExpense(values);
+  const shown: ExpenseFormErrors = submitted ? errors : {};
 
   function set<K extends keyof ExpenseFormValues>(
     key: K,
@@ -46,6 +52,8 @@ export default function NewExpenseScreen() {
   }
 
   function save() {
+    setSubmitted(true);
+    if (Object.keys(errors).length > 0) return;
     console.log(values);
   }
 
@@ -53,8 +61,14 @@ export default function NewExpenseScreen() {
     <>
       <Stack.Screen
         options={{
+          headerTitleAlign: "center",
           headerLeft: () => (
-            <Pressable onPress={close} accessibilityRole="button" hitSlop={8}>
+            <Pressable
+              onPress={close}
+              accessibilityRole="button"
+              hitSlop={8}
+              style={styles.cancel}
+            >
               <Text style={[styles.headerButton, { color: theme.primary }]}>
                 Cancel
               </Text>
@@ -71,6 +85,7 @@ export default function NewExpenseScreen() {
             placeholder="Groceries"
             value={values.title}
             onChangeText={(text) => set("title", text)}
+            error={shown.title}
             autoCapitalize="sentences"
             returnKeyType="next"
             submitBehavior="submit"
@@ -82,6 +97,7 @@ export default function NewExpenseScreen() {
             placeholder="2026-10-23"
             value={values.date}
             onChangeText={(text) => set("date", text)}
+            error={shown.date}
             keyboardType="numbers-and-punctuation"
             autoCapitalize="none"
             autoCorrect={false}
@@ -95,9 +111,11 @@ export default function NewExpenseScreen() {
             placeholder="0.00"
             value={values.amount}
             onChangeText={(text) => set("amount", text)}
+            error={shown.amount}
             keyboardType="decimal-pad"
             returnKeyType="done"
           />
+
           <View style={styles.group}>
             <Text style={[styles.groupLabel, { color: theme.text }]}>
               Category
@@ -112,6 +130,11 @@ export default function NewExpenseScreen() {
                 />
               ))}
             </View>
+            {shown.category ? (
+              <Text style={[styles.error, { color: theme.danger }]}>
+                {shown.category}
+              </Text>
+            ) : null}
           </View>
 
           <View style={styles.switchRow}>
@@ -133,12 +156,14 @@ export default function NewExpenseScreen() {
               placeholder="Weekly shopping"
               value={values.note}
               onChangeText={(text) => set("note", text)}
+              error={shown.note}
               autoCapitalize="sentences"
               multiline
               style={styles.note}
             />
           ) : null}
         </View>
+
         <Pressable
           onPress={save}
           accessibilityRole="button"
@@ -166,14 +191,6 @@ const styles = StyleSheet.create({
   },
   fields: { gap: Spacing.md },
   note: { minHeight: 96, textAlignVertical: "top" },
-  headerButton: { fontSize: FontSize.body },
-  button: {
-    paddingVertical: Spacing.sm + 4,
-    borderRadius: Radius.pill,
-    alignItems: "center",
-  },
-  buttonText: { fontSize: FontSize.body, fontWeight: "bold" },
-  pressed: { opacity: 0.6 },
   group: { gap: Spacing.sm },
   groupLabel: { fontSize: FontSize.small, fontWeight: "bold" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
@@ -182,4 +199,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
+  error: { fontSize: FontSize.small },
+  headerButton: { fontSize: FontSize.body },
+  button: {
+    paddingVertical: Spacing.sm + 4,
+    borderRadius: Radius.pill,
+    alignItems: "center",
+  },
+  buttonText: { fontSize: FontSize.body, fontWeight: "bold" },
+  pressed: { opacity: 0.6 },
+  cancel: { paddingRight: Spacing.md },
 });
