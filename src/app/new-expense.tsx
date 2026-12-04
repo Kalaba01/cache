@@ -1,12 +1,14 @@
+import FilterChip from "@/components/FilterChip";
 import FormField from "@/components/FormField";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import type { ExpenseFormValues } from "@/types";
+import { CATEGORIES } from "@/types";
 import { today } from "@/utils/format";
 import { Stack, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import type { TextInputInstance } from "react-native";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 function emptyValues(): ExpenseFormValues {
@@ -96,15 +98,46 @@ export default function NewExpenseScreen() {
             keyboardType="decimal-pad"
             returnKeyType="done"
           />
-          <FormField
-            label="Note"
-            placeholder="Weekly shopping"
-            value={values.note}
-            onChangeText={(text) => set("note", text)}
-            autoCapitalize="sentences"
-            multiline
-            style={styles.note}
-          />
+          <View style={styles.group}>
+            <Text style={[styles.groupLabel, { color: theme.text }]}>
+              Category
+            </Text>
+            <View style={styles.chips}>
+              {CATEGORIES.map((c) => (
+                <FilterChip
+                  key={c}
+                  label={c}
+                  selected={values.category === c}
+                  onPress={() => set("category", c)}
+                />
+              ))}
+            </View>
+          </View>
+
+          <View style={styles.switchRow}>
+            <Text style={[styles.groupLabel, { color: theme.text }]}>
+              Add a note
+            </Text>
+            <Switch
+              value={values.hasNote}
+              onValueChange={(on) => set("hasNote", on)}
+              trackColor={{ false: theme.border, true: theme.primary }}
+              ios_backgroundColor={theme.border}
+              accessibilityLabel="Add a note"
+            />
+          </View>
+
+          {values.hasNote ? (
+            <FormField
+              label="Note"
+              placeholder="Weekly shopping"
+              value={values.note}
+              onChangeText={(text) => set("note", text)}
+              autoCapitalize="sentences"
+              multiline
+              style={styles.note}
+            />
+          ) : null}
         </View>
         <Pressable
           onPress={save}
@@ -141,4 +174,12 @@ const styles = StyleSheet.create({
   },
   buttonText: { fontSize: FontSize.body, fontWeight: "bold" },
   pressed: { opacity: 0.6 },
+  group: { gap: Spacing.sm },
+  groupLabel: { fontSize: FontSize.small, fontWeight: "bold" },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: Spacing.sm },
+  switchRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
 });
