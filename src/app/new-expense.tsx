@@ -1,10 +1,11 @@
 import FilterChip from "@/components/FilterChip";
 import FormField from "@/components/FormField";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
+import { saveExpense } from "@/data/api";
 import { useTheme } from "@/hooks/use-theme";
 import type { ExpenseFormValues } from "@/types";
 import { CATEGORIES } from "@/types";
-import { today } from "@/utils/format";
+import { emptyExpenseValues, formToExpense } from "@/utils/expense-form";
 import type { ExpenseFormErrors } from "@/utils/validate-expense";
 import { validateExpense } from "@/utils/validate-expense";
 import { Stack, useRouter } from "expo-router";
@@ -12,6 +13,8 @@ import { useHeaderHeight } from "expo-router/react-navigation";
 import { useRef, useState } from "react";
 import type { TextInputInstance } from "react-native";
 import {
+  ActivityIndicator,
+  Alert,
   KeyboardAvoidingView,
   Pressable,
   ScrollView,
@@ -22,24 +25,15 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-function emptyValues(): ExpenseFormValues {
-  return {
-    title: "",
-    date: today(),
-    amount: "",
-    category: null,
-    hasNote: false,
-    note: "",
-  };
-}
-
 export default function NewExpenseScreen() {
   const theme = useTheme();
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
-  const [values, setValues] = useState<ExpenseFormValues>(emptyValues);
+  const [values, setValues] = useState<ExpenseFormValues>(emptyExpenseValues);
   const [submitted, setSubmitted] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
   const dateRef = useRef<TextInputInstance>(null);
   const amountRef = useRef<TextInputInstance>(null);
 
@@ -61,10 +55,21 @@ export default function NewExpenseScreen() {
     }
   }
 
-  function save() {
+  async function save() {
     setSubmitted(true);
     if (Object.keys(errors).length > 0) return;
-    console.log(values);
+    if (savingRef.current) return;
+
+    savingRef.current = true;
+    setSaving(true);
+    try {
+      await saveExpense(formToExpense(values));
+      close();
+    } catch {
+      savingRef.current = false;
+      setSaving(false);
+      Alert.alert("Could not save", "Please try again.");
+    }
   }
 
   return (
@@ -186,16 +191,22 @@ export default function NewExpenseScreen() {
 
           <Pressable
             onPress={save}
+            disabled={saving}
             accessibilityRole="button"
+            accessibilityState={{ busy: saving, disabled: saving }}
             style={({ pressed }) => [
               styles.button,
               { backgroundColor: theme.primary },
-              pressed && styles.pressed,
+              (pressed || saving) && styles.pressed,
             ]}
           >
-            <Text style={[styles.buttonText, { color: theme.onPrimary }]}>
-              Save expense
-            </Text>
+            {saving ? (
+              <ActivityIndicator color={theme.onPrimary} />
+            ) : (
+              <Text style={[styles.buttonText, { color: theme.onPrimary }]}>
+                Save expense
+              </Text>
+            )}
           </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -225,9 +236,11 @@ const styles = StyleSheet.create({
   cancel: { paddingRight: Spacing.md },
   headerButton: { fontSize: FontSize.body },
   button: {
+    minHeight: 48,
     paddingVertical: Spacing.sm + 4,
     borderRadius: Radius.pill,
     alignItems: "center",
+    justifyContent: "center",
   },
   buttonText: { fontSize: FontSize.body, fontWeight: "bold" },
   pressed: { opacity: 0.6 },

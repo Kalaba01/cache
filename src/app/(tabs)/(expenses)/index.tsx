@@ -8,8 +8,8 @@ import { useTheme } from "@/hooks/use-theme";
 import type { Category, Expense } from "@/types";
 import { CATEGORIES } from "@/types";
 import { groupByDate } from "@/utils/group-by-date";
-import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -51,26 +51,28 @@ export default function Index() {
   const [sort, setSort] = useState<Sort>("Newest");
   const [layout, setLayout] = useState<Layout>("By day");
 
-  useEffect(() => {
-    let ignore = false;
+  useFocusEffect(
+    useCallback(() => {
+      let ignore = false;
 
-    async function load() {
-      try {
-        const data = await fetchExpenses();
-        if (!ignore) {
-          setExpenses(data);
-          setStatus("ready");
+      async function load() {
+        try {
+          const data = await fetchExpenses();
+          if (!ignore) {
+            setExpenses(data);
+            setStatus("ready");
+          }
+        } catch {
+          if (!ignore) setStatus("error");
         }
-      } catch {
-        if (!ignore) setStatus("error");
       }
-    }
-    load();
+      load();
 
-    return () => {
-      ignore = true;
-    };
-  }, [attempt]);
+      return () => {
+        ignore = true;
+      };
+    }, [attempt]),
+  );
 
   function retry() {
     setStatus("loading");
