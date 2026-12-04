@@ -1,3 +1,4 @@
+import FormField from "@/components/FormField";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { Stack, useRouter } from "expo-router";
@@ -33,9 +34,14 @@ export default function NewExpenseScreen() {
       <View
         style={[styles.screen, { paddingBottom: Spacing.md + insets.bottom }]}
       >
-        <Text style={[styles.text, { color: theme.muted }]}>
-          The form for a new expense comes in Week 9.
-        </Text>
+        <View style={styles.fields}>
+          <FormField label="Title" placeholder="Groceries" />
+          <FormField
+            label="Amount (KM)"
+            placeholder="0"
+            error="Amount must be greater than 0"
+          />
+        </View>
         <Pressable
           onPress={close}
           accessibilityRole="button"
@@ -61,7 +67,7 @@ const styles = StyleSheet.create({
     gap: Spacing.lg,
     justifyContent: "space-between",
   },
-  text: { fontSize: FontSize.body },
+  fields: { gap: Spacing.md },
   headerButton: { fontSize: FontSize.body },
   button: {
     paddingVertical: Spacing.sm + 4,
