@@ -21,6 +21,16 @@ npm install
 npx expo start
 ```
 
+## Expense form
+
+| Field    | Input             | Keyboard                      | Rule                                                                |
+| -------- | ----------------- | ----------------------------- | ------------------------------------------------------------------- |
+| Title    | text              | default, capital first letter | 1 to 60 characters, spaces at the ends do not count                 |
+| Date     | text (YYYY-MM-DD) | numbers and punctuation       | a real calendar date, not in the future; today by default           |
+| Amount   | number            | decimal pad                   | greater than 0, at most two decimals; comma or dot                  |
+| Category | choice of 7 chips | none                          | exactly one of Food, Transport, Bills, Shopping, Health, Fun, Other |
+| Note     | switch, then text | default, capital first letter | optional, up to 200 characters                                      |
+
 ## Features
 
 - [x] See your expenses in a list (sample data for now)
