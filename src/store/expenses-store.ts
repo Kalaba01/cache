@@ -57,3 +57,7 @@ export const useExpensesStore = create<ExpensesState>()((set, get) => ({
     set((s) => ({ expenses: s.expenses.filter((e) => e.id !== id) }));
   },
 }));
+
+export function useExpense(id: string) {
+  return useExpensesStore((s) => s.expenses.find((e) => e.id === id));
+}

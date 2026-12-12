@@ -1,29 +1,18 @@
 import EmptyState from "@/components/EmptyState";
 import ExpenseDetails from "@/components/ExpenseDetails";
+import LoadingScreen from "@/components/LoadingScreen";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
-import { getExpense } from "@/data/api";
 import { useTheme } from "@/hooks/use-theme";
-import {
-  Link,
-  Stack,
-  useFocusEffect,
-  useLocalSearchParams,
-  useRouter,
-} from "expo-router";
-import { useCallback, useState } from "react";
+import { useExpense, useExpensesStore } from "@/store/expenses-store";
+import { Link, Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Pressable, StyleSheet, Text } from "react-native";
 
 export default function ExpenseDetailsScreen() {
   const theme = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const [expense, setExpense] = useState(() => getExpense(id));
-
-  useFocusEffect(
-    useCallback(() => {
-      setExpense(getExpense(id));
-    }, [id]),
-  );
+  const status = useExpensesStore((s) => s.status);
+  const expense = useExpense(id);
 
   function backToList() {
     if (router.canGoBack()) {
@@ -31,6 +20,27 @@ export default function ExpenseDetailsScreen() {
     } else {
       router.replace("/");
     }
+  }
+
+  if (status === "idle" || status === "loading") {
+    return (
+      <>
+        <Stack.Screen options={{ title: "" }} />
+        <LoadingScreen />
+      </>
+    );
+  }
+
+  if (status === "error") {
+    return (
+      <>
+        <Stack.Screen options={{ title: "" }} />
+        <EmptyState
+          title="Could not load expenses"
+          message="Go back to the list and tap Try again."
+        />
+      </>
+    );
   }
 
   if (!expense) {

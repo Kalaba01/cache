@@ -1,8 +1,8 @@
 import CancelButton from "@/components/CancelButton";
 import EmptyState from "@/components/EmptyState";
 import ExpenseForm from "@/components/ExpenseForm";
-import { getExpense } from "@/data/api";
-import { useExpensesStore } from "@/store/expenses-store";
+import LoadingScreen from "@/components/LoadingScreen";
+import { useExpense, useExpensesStore } from "@/store/expenses-store";
 import type { ExpenseFormValues } from "@/types";
 import { formToExpense, toFormValues } from "@/utils/expense-form";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
@@ -10,8 +10,9 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 export default function EditExpenseScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const status = useExpensesStore((s) => s.status);
   const updateExpense = useExpensesStore((s) => s.updateExpense);
-  const expense = getExpense(id);
+  const expense = useExpense(id);
 
   function close() {
     if (router.canGoBack()) {
@@ -35,13 +36,28 @@ export default function EditExpenseScreen() {
     />
   );
 
-  if (!expense) {
+  if (status === "idle" || status === "loading") {
+    return (
+      <>
+        {header}
+        <LoadingScreen />
+      </>
+    );
+  }
+
+  if (status === "error" || !expense) {
     return (
       <>
         {header}
         <EmptyState
-          title="Expense not found"
-          message="It may have been deleted, or the link is wrong."
+          title={
+            status === "error" ? "Could not load expenses" : "Expense not found"
+          }
+          message={
+            status === "error"
+              ? "Close this and try again from the list."
+              : "It may have been deleted, or the link is wrong."
+          }
         />
       </>
     );
