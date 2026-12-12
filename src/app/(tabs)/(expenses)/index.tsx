@@ -3,13 +3,13 @@ import ExpenseCard from "@/components/ExpenseCard";
 import FilterChip from "@/components/FilterChip";
 import SummaryRow from "@/components/SummaryRow";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
-import { fetchExpenses } from "@/data/api";
 import { useTheme } from "@/hooks/use-theme";
+import { useExpensesStore } from "@/store/expenses-store";
 import type { Category, Expense } from "@/types";
 import { CATEGORIES } from "@/types";
 import { groupByDate } from "@/utils/group-by-date";
-import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useRouter } from "expo-router";
+import { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -24,7 +24,6 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-type Status = "loading" | "error" | "ready";
 type Filter = "All" | Category;
 type Sort = "Newest" | "Highest";
 type Layout = "By day" | "Grid";
@@ -43,49 +42,20 @@ export default function Index() {
   const { width } = useWindowDimensions();
   const router = useRouter();
 
-  const [expenses, setExpenses] = useState<Expense[]>([]);
-  const [status, setStatus] = useState<Status>("loading");
-  const [attempt, setAttempt] = useState(0);
+  const expenses = useExpensesStore((s) => s.expenses);
+  const status = useExpensesStore((s) => s.status);
+  const load = useExpensesStore((s) => s.load);
+  const refresh = useExpensesStore((s) => s.refresh);
+
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<Filter>("All");
   const [sort, setSort] = useState<Sort>("Newest");
   const [layout, setLayout] = useState<Layout>("By day");
 
-  useFocusEffect(
-    useCallback(() => {
-      let ignore = false;
-
-      async function load() {
-        try {
-          const data = await fetchExpenses();
-          if (!ignore) {
-            setExpenses(data);
-            setStatus("ready");
-          }
-        } catch {
-          if (!ignore) setStatus("error");
-        }
-      }
-      load();
-
-      return () => {
-        ignore = true;
-      };
-    }, [attempt]),
-  );
-
-  function retry() {
-    setStatus("loading");
-    setAttempt((a) => a + 1);
-  }
-
-  async function refresh() {
+  async function onRefresh() {
     setRefreshing(true);
     try {
-      const data = await fetchExpenses();
-      setExpenses(data);
-    } catch {
-      // osvježavanje nije uspjelo, stara lista ostaje na ekranu
+      await refresh();
     } finally {
       setRefreshing(false);
     }
@@ -97,10 +67,17 @@ export default function Index() {
       {
         text: "Delete",
         style: "destructive",
+
         onPress: () =>
-          setExpenses((list) => list.filter((e) => e.id !== expense.id)),
+          useExpensesStore.setState((s) => ({
+            expenses: s.expenses.filter((e) => e.id !== expense.id),
+          })),
       },
     ]);
+  }
+
+  function openDetails(expense: Expense) {
+    router.push({ pathname: "/expense/[id]", params: { id: expense.id } });
   }
 
   const visible =
@@ -126,7 +103,7 @@ export default function Index() {
     (width - 2 * Spacing.md - (columns - 1) * Spacing.md) / columns,
   );
 
-  if (status === "loading") {
+  if (status === "idle" || status === "loading") {
     return (
       <View style={styles.center}>
         <ActivityIndicator size="large" color={theme.primary} />
@@ -141,7 +118,7 @@ export default function Index() {
           Could not load expenses
         </Text>
         <Pressable
-          onPress={retry}
+          onPress={load}
           style={({ pressed }) => [
             styles.button,
             { backgroundColor: theme.primary },
@@ -208,17 +185,12 @@ export default function Index() {
         sections={sections}
         keyExtractor={(expense) => expense.id}
         refreshing={refreshing}
-        onRefresh={refresh}
+        onRefresh={onRefresh}
         stickySectionHeadersEnabled
         renderItem={({ item }) => (
           <ExpenseCard
             expense={item}
-            onPress={() =>
-              router.push({
-                pathname: "/expense/[id]",
-                params: { id: item.id },
-              })
-            }
+            onPress={() => openDetails(item)}
             onLongPress={() => confirmDelete(item)}
           />
         )}
@@ -253,14 +225,12 @@ export default function Index() {
       data={sorted}
       keyExtractor={(expense) => expense.id}
       refreshing={refreshing}
-      onRefresh={refresh}
+      onRefresh={onRefresh}
       renderItem={({ item }) => (
         <ExpenseCard
           expense={item}
           style={{ width: cardWidth }}
-          onPress={() =>
-            router.push({ pathname: "/expense/[id]", params: { id: item.id } })
-          }
+          onPress={() => openDetails(item)}
           onLongPress={() => confirmDelete(item)}
         />
       )}

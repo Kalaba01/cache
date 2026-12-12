@@ -8,6 +8,7 @@ type ExpensesState = {
   expenses: Expense[];
   status: LoadStatus;
   load: () => Promise<void>;
+  refresh: () => Promise<void>;
 };
 
 export const useExpensesStore = create<ExpensesState>()((set, get) => ({
@@ -16,13 +17,21 @@ export const useExpensesStore = create<ExpensesState>()((set, get) => ({
 
   load: async () => {
     if (get().status === "loading") return;
-    console.log("load expenses");
     set({ status: "loading" });
     try {
       const expenses = await fetchExpenses();
       set({ expenses, status: "ready" });
     } catch {
       set({ status: "error" });
+    }
+  },
+
+  refresh: async () => {
+    try {
+      const expenses = await fetchExpenses();
+      set({ expenses, status: "ready" });
+    } catch {
+      // osvježavanje nije uspjelo, stara lista ostaje
     }
   },
 }));
