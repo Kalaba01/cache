@@ -3,6 +3,7 @@ import ExpenseCard from "@/components/ExpenseCard";
 import FilterChip from "@/components/FilterChip";
 import SummaryRow from "@/components/SummaryRow";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
+import { useFormatMoney } from "@/context/settings";
 import { useTheme } from "@/hooks/use-theme";
 import { useExpensesStore } from "@/store/expenses-store";
 import type { Category, Expense } from "@/types";
@@ -41,6 +42,7 @@ export default function Index() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const router = useRouter();
+  const money = useFormatMoney();
 
   const expenses = useExpensesStore((s) => s.expenses);
   const status = useExpensesStore((s) => s.status);
@@ -208,7 +210,7 @@ export default function Index() {
               {section.title}
             </Text>
             <Text style={[styles.sectionTotal, { color: theme.muted }]}>
-              {section.total.toFixed(2)} KM
+              {money(section.total)}
             </Text>
           </View>
         )}

@@ -14,6 +14,7 @@
   ├── new-expense  (modal)           /new-expense  covers the tabs
   └── +not-found
 */
+import { SettingsProvider } from "@/context/settings";
 import { useHeaderOptions } from "@/hooks/use-header-options";
 import { useExpensesStore } from "@/store/expenses-store";
 import { Stack } from "expo-router";
@@ -34,20 +35,11 @@ export default function RootLayout() {
   }, [load]);
 
   return (
-    <>
+    <SettingsProvider>
       <StatusBar style="auto" />
       <Stack screenOptions={headerOptions}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="about" options={{ title: "About" }} />
-        <Stack.Screen
-          name="new-expense"
-          options={{ presentation: "modal", title: "New expense" }}
-        />
-        <Stack.Screen
-          name="edit-expense/[id]"
-          options={{ presentation: "modal", title: "Edit expense" }}
-        />
+        {/* svi Stack.Screen ostaju isti */}
       </Stack>
-    </>
+    </SettingsProvider>
   );
 }

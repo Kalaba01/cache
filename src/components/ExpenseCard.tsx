@@ -1,4 +1,5 @@
 import { FontSize, Radius, Spacing } from "@/constants/theme";
+import { useFormatMoney } from "@/context/settings";
 import { useTheme } from "@/hooks/use-theme";
 import type { Expense } from "@/types";
 import { formatDate } from "@/utils/format";
@@ -19,7 +20,8 @@ export default function ExpenseCard({
   onLongPress,
 }: ExpenseCardProps) {
   const theme = useTheme();
-  const amount = expense.amount.toFixed(2);
+  const money = useFormatMoney();
+  const amount = money(expense.amount);
   const date = formatDate(expense.date);
 
   return (
@@ -28,7 +30,7 @@ export default function ExpenseCard({
       onLongPress={onLongPress}
       android_ripple={{ color: theme.border }}
       accessibilityRole="button"
-      accessibilityLabel={`${expense.title}, ${amount} KM, ${expense.category}, ${date}`}
+      accessibilityLabel={`${expense.title}, ${amount}, ${expense.category}, ${date}`}
       accessibilityHint="Opens the expense. Long press to delete."
       style={({ pressed }) => [
         styles.card,
@@ -40,7 +42,7 @@ export default function ExpenseCard({
       <Text style={[styles.title, { color: theme.text }]} numberOfLines={1}>
         {expense.title}
       </Text>
-      <Text style={[styles.amount, { color: theme.text }]}>{amount} KM</Text>
+      <Text style={[styles.amount, { color: theme.text }]}>{amount}</Text>
       <Text style={[styles.date, { color: theme.muted }]}>{date}</Text>
 
       <Text

@@ -1,4 +1,5 @@
 import { FontSize, Radius, Spacing } from "@/constants/theme";
+import { useFormatMoney } from "@/context/settings";
 import { useTheme } from "@/hooks/use-theme";
 import type { Expense } from "@/types";
 import { StyleSheet, Text, View } from "react-native";
@@ -9,6 +10,7 @@ type SummaryRowProps = {
 
 export default function SummaryRow({ expenses }: SummaryRowProps) {
   const theme = useTheme();
+  const money = useFormatMoney();
 
   const total = expenses.reduce((sum, e) => sum + e.amount, 0);
 
@@ -20,7 +22,7 @@ export default function SummaryRow({ expenses }: SummaryRowProps) {
 
   const items = [
     { label: "expenses", value: String(expenses.length) },
-    { label: "KM total", value: total.toFixed(2) },
+    { label: "total", value: money(total) },
     { label: "top category", value: top ? top[0] : "-" },
   ];
 

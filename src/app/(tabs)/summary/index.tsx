@@ -1,6 +1,7 @@
 import EmptyState from "@/components/EmptyState";
 import LoadingScreen from "@/components/LoadingScreen";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
+import { useFormatMoney } from "@/context/settings";
 import { useTheme } from "@/hooks/use-theme";
 import { useExpensesStore } from "@/store/expenses-store";
 import type { Expense } from "@/types";
@@ -23,6 +24,7 @@ export default function SummaryScreen() {
   const expenses = useExpensesStore((s) => s.expenses);
   const status = useExpensesStore((s) => s.status);
   const [pickedMonth, setPickedMonth] = useState<string | null>(null);
+  const money = useFormatMoney();
 
   if (status === "idle" || status === "loading") {
     return <LoadingScreen />;
@@ -103,7 +105,7 @@ export default function SummaryScreen() {
         <>
           <View style={styles.totalBox}>
             <Text style={[styles.total, { color: theme.text }]}>
-              {total.toFixed(2)} KM
+              {money(total)}
             </Text>
             <Text style={{ color: theme.muted }}>spent this month</Text>
           </View>
@@ -116,7 +118,7 @@ export default function SummaryScreen() {
                     {row.category}
                   </Text>
                   <Text style={{ color: theme.muted }}>
-                    {row.amount.toFixed(2)} KM
+                    {money(row.amount)}
                   </Text>
                 </View>
                 <View style={[styles.track, { backgroundColor: theme.card }]}>
@@ -144,7 +146,7 @@ export default function SummaryScreen() {
             >
               <Text style={{ color: theme.muted }}>Biggest expense</Text>
               <Text style={[styles.barName, { color: theme.text }]}>
-                {biggest.title} · {biggest.amount.toFixed(2)} KM
+                {biggest.title} · {money(biggest.amount)}
               </Text>
               <Link
                 href={{ pathname: "/expense/[id]", params: { id: biggest.id } }}

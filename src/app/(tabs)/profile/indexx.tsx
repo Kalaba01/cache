@@ -1,18 +1,15 @@
 import FilterChip from "@/components/FilterChip";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
+import { CURRENCIES, useSettings } from "@/context/settings";
 import { useTheme } from "@/hooks/use-theme";
 import { Link } from "expo-router";
-import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
-type Currency = "BAM" | "EUR" | "USD";
-const CURRENCIES: Currency[] = ["BAM", "EUR", "USD"];
 
 export default function ProfileScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const [currency, setCurrency] = useState<Currency>("BAM");
+  const { currency, setCurrency } = useSettings();
 
   const cardStyle = [
     styles.card,

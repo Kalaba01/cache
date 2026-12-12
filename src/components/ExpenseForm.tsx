@@ -1,6 +1,7 @@
 import FilterChip from "@/components/FilterChip";
 import FormField from "@/components/FormField";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
+import { CURRENCY_LABELS, useSettings } from "@/context/settings";
 import { useTheme } from "@/hooks/use-theme";
 import type { ExpenseFormValues } from "@/types";
 import { CATEGORIES } from "@/types";
@@ -10,15 +11,15 @@ import { useHeaderHeight } from "expo-router/react-navigation";
 import { useRef, useState } from "react";
 import type { TextInputInstance } from "react-native";
 import {
-    ActivityIndicator,
-    Alert,
-    KeyboardAvoidingView,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Switch,
-    Text,
-    View,
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -36,6 +37,7 @@ export default function ExpenseForm({
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
+  const { currency } = useSettings();
   const [values, setValues] = useState<ExpenseFormValues>(initialValues);
   const [submitted, setSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -111,7 +113,7 @@ export default function ExpenseForm({
           />
           <FormField
             ref={amountRef}
-            label="Amount (KM)"
+            label={`Amount (${CURRENCY_LABELS[currency]})`}
             placeholder="0.00"
             value={values.amount}
             onChangeText={(text) => set("amount", text)}

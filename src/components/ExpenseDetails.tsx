@@ -1,4 +1,5 @@
 import { FontSize, Radius, Spacing } from "@/constants/theme";
+import { useFormatMoney } from "@/context/settings";
 import { useTheme } from "@/hooks/use-theme";
 import type { Expense } from "@/types";
 import { formatDate } from "@/utils/format";
@@ -17,9 +18,10 @@ export default function ExpenseDetails({
 }: ExpenseDetailsProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const money = useFormatMoney();
 
   const facts = [
-    { label: "Amount", value: `${expense.amount.toFixed(2)} KM` },
+    { label: "Amount", value: money(expense.amount) },
     { label: "Category", value: expense.category },
     { label: "Date", value: formatDate(expense.date) },
   ];
