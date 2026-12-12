@@ -46,6 +46,7 @@ export default function Index() {
   const status = useExpensesStore((s) => s.status);
   const load = useExpensesStore((s) => s.load);
   const refresh = useExpensesStore((s) => s.refresh);
+  const deleteExpense = useExpensesStore((s) => s.deleteExpense);
 
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<Filter>("All");
@@ -67,11 +68,13 @@ export default function Index() {
       {
         text: "Delete",
         style: "destructive",
-
-        onPress: () =>
-          useExpensesStore.setState((s) => ({
-            expenses: s.expenses.filter((e) => e.id !== expense.id),
-          })),
+        onPress: async () => {
+          try {
+            await deleteExpense(expense.id);
+          } catch {
+            Alert.alert("Could not delete", "Please try again.");
+          }
+        },
       },
     ]);
   }

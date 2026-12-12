@@ -1,12 +1,13 @@
 import CancelButton from "@/components/CancelButton";
 import ExpenseForm from "@/components/ExpenseForm";
-import { saveExpense } from "@/data/api";
+import { useExpensesStore } from "@/store/expenses-store";
 import type { ExpenseFormValues } from "@/types";
 import { emptyExpenseValues, formToExpense } from "@/utils/expense-form";
 import { Stack, useRouter } from "expo-router";
 
 export default function NewExpenseScreen() {
   const router = useRouter();
+  const addExpense = useExpensesStore((s) => s.addExpense);
 
   function close() {
     if (router.canGoBack()) {
@@ -17,7 +18,7 @@ export default function NewExpenseScreen() {
   }
 
   async function create(values: ExpenseFormValues) {
-    await saveExpense(formToExpense(values));
+    await addExpense(formToExpense(values));
     close();
   }
 

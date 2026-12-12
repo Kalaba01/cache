@@ -1,7 +1,8 @@
 import CancelButton from "@/components/CancelButton";
 import EmptyState from "@/components/EmptyState";
 import ExpenseForm from "@/components/ExpenseForm";
-import { getExpense, updateExpense } from "@/data/api";
+import { getExpense } from "@/data/api";
+import { useExpensesStore } from "@/store/expenses-store";
 import type { ExpenseFormValues } from "@/types";
 import { formToExpense, toFormValues } from "@/utils/expense-form";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
@@ -9,6 +10,7 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 export default function EditExpenseScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const updateExpense = useExpensesStore((s) => s.updateExpense);
   const expense = getExpense(id);
 
   function close() {

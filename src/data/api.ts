@@ -35,3 +35,9 @@ export async function updateExpense(
   expenses[index] = updated;
   return updated;
 }
+
+export async function deleteExpense(id: string): Promise<void> {
+  await wait(400);
+  const index = expenses.findIndex((expense) => expense.id === id);
+  if (index !== -1) expenses.splice(index, 1);
+}
