@@ -1,26 +1,52 @@
 import EmptyState from "@/components/EmptyState";
+import LoadingScreen from "@/components/LoadingScreen";
 import { FontSize, Radius, Spacing } from "@/constants/theme";
-import { expenses } from "@/data/expenses";
 import { useTheme } from "@/hooks/use-theme";
+import { useExpensesStore } from "@/store/expenses-store";
+import type { Expense } from "@/types";
 import { CATEGORIES } from "@/types";
-import { formatMonth, shiftMonth } from "@/utils/format";
+import { formatMonth, shiftMonth, today } from "@/utils/format";
 import { Link } from "expo-router";
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-function latestMonth(): string {
-  const newest = [...expenses].sort((a, b) => b.date.localeCompare(a.date))[0];
-  return newest
-    ? newest.date.slice(0, 7)
-    : new Date().toISOString().slice(0, 7);
+function latestMonth(expenses: Expense[]): string {
+  if (expenses.length === 0) return today().slice(0, 7);
+  const newest = expenses.reduce((a, b) => (b.date > a.date ? b : a));
+  return newest.date.slice(0, 7);
 }
 
 export default function SummaryScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const [month, setMonth] = useState(latestMonth);
+  const expenses = useExpensesStore((s) => s.expenses);
+  const status = useExpensesStore((s) => s.status);
+  const [pickedMonth, setPickedMonth] = useState<string | null>(null);
 
+  if (status === "idle" || status === "loading") {
+    return <LoadingScreen />;
+  }
+
+  if (status === "error") {
+    return (
+      <EmptyState
+        title="Could not load expenses"
+        message="Go to the Expenses tab and tap Try again."
+      />
+    );
+  }
+
+  if (expenses.length === 0) {
+    return (
+      <EmptyState
+        title="No expenses yet"
+        message="Add an expense and your summary will appear here."
+      />
+    );
+  }
+
+  const month = pickedMonth ?? latestMonth(expenses);
   const inMonth = expenses.filter((e) => e.date.startsWith(month));
   const total = inMonth.reduce((sum, e) => sum + e.amount, 0);
 
@@ -34,7 +60,10 @@ export default function SummaryScreen() {
     .sort((a, b) => b.amount - a.amount);
 
   const max = byCategory.length > 0 ? byCategory[0].amount : 0;
-  const biggest = [...inMonth].sort((a, b) => b.amount - a.amount)[0];
+  const biggest =
+    inMonth.length > 0
+      ? inMonth.reduce((a, b) => (b.amount > a.amount ? b : a))
+      : undefined;
 
   return (
     <ScrollView
@@ -45,7 +74,7 @@ export default function SummaryScreen() {
     >
       <View style={styles.monthRow}>
         <Pressable
-          onPress={() => setMonth((m) => shiftMonth(m, -1))}
+          onPress={() => setPickedMonth(shiftMonth(month, -1))}
           accessibilityRole="button"
           accessibilityLabel="Previous month"
           hitSlop={12}
@@ -56,7 +85,7 @@ export default function SummaryScreen() {
           {formatMonth(month)}
         </Text>
         <Pressable
-          onPress={() => setMonth((m) => shiftMonth(m, 1))}
+          onPress={() => setPickedMonth(shiftMonth(month, 1))}
           accessibilityRole="button"
           accessibilityLabel="Next month"
           hitSlop={12}
