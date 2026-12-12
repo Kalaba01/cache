@@ -43,6 +43,8 @@ npx expo start
 | values, submitted, saving | what is typed in the form   | expense form                      | local  |
 | month                     | month picked on the summary | summary                           | local  |
 
+A selector that returns a new object, like `(s) => ({ expenses: s.expenses, status: s.status })`, creates a different object on every call, so the store thinks something changed, renders again and loops forever. Select one value per selector, or wrap the selector in `useShallow`.
+
 ## Features
 
 - [x] See your expenses in a list (sample data for now)
