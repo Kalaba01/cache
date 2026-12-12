@@ -31,6 +31,18 @@ npx expo start
 | Category | choice of 7 chips | none                          | exactly one of Food, Transport, Bills, Shopping, Health, Fun, Other |
 | Note     | switch, then text | default, capital first letter | optional, up to 200 characters                                      |
 
+## State
+
+| State                     | What it is                  | Used by                           | Where  |
+| ------------------------- | --------------------------- | --------------------------------- | ------ |
+| expenses                  | all expenses                | list, details, edit form, summary | global |
+| status                    | loading, error or ready     | list, details, edit form          | global |
+| currency                  | BAM, EUR or USD label       | profile, every amount             | global |
+| filter, sort, layout      | how the list is shown       | list                              | local  |
+| refreshing                | pull-to-refresh spinner     | list                              | local  |
+| values, submitted, saving | what is typed in the form   | expense form                      | local  |
+| month                     | month picked on the summary | summary                           | local  |
+
 ## Features
 
 - [x] See your expenses in a list (sample data for now)
