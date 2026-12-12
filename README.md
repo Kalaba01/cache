@@ -55,13 +55,15 @@ A selector that returns a new object, like `(s) => ({ expenses: s.expenses, stat
 - [x] A loading spinner, and a Try again button if loading fails
 - [x] Pull the list down to refresh it
 - [x] Show only one category, and sort by newest or highest amount
-- [x] Long press an expense to delete it, with a confirmation first (not saved yet)
 - [x] Tap an expense to see all its details
 - [x] A friendly page for wrong links, and details that open straight from a link
 - [x] Three tabs: Expenses, Summary and Profile
 - [x] See a monthly summary by category, and move between months
+- [x] Add and edit expenses, with checks on the form
+- [x] Long press an expense to delete it, with a confirmation first
+- [x] Every change shows up on every screen right away (one shared store)
 - [x] Pick a currency (BAM, EUR or USD) (not saved yet)
-- [x] Add and edit expenses, with checks on the form (not saved after a restart yet)
+- [ ] Keep expenses and settings after the app is closed
 - [ ] Log in and sign up with email and password
 - [ ] Attach a receipt photo from the camera or gallery
 - [ ] Save expenses online so they follow your account
