@@ -51,3 +51,8 @@ export const useExpensesStore = create<ExpensesState>()(
 export function useExpense(id: string) {
   return useExpensesStore((s) => s.expenses.find((e) => e.id === id));
 }
+
+export async function resetExpenses() {
+  await useExpensesStore.persist.clearStorage();
+  useExpensesStore.setState({ expenses: sampleExpenses });
+}
