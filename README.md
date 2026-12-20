@@ -45,6 +45,23 @@ npx expo start
 
 A selector that returns a new object, like `(s) => ({ expenses: s.expenses, status: s.status })`, creates a different object on every call, so the store thinks something changed, renders again and loops forever. Select one value per selector, or wrap the selector in `useShallow`.
 
+## Saved on the device
+
+Saved:
+
+- **expenses**: everything the user added, edited or deleted
+- **currency**: the label picked on the Profile tab
+
+Not saved:
+
+| State                             | Why not                                                 |
+| --------------------------------- | ------------------------------------------------------- |
+| hydrated                          | a loading flag, only true or false while the app starts |
+| totals, summary bars, list by day | derived, calculated from the expenses on every render   |
+| filter, sort, layout              | only for the list screen; a fresh start is fine         |
+| month on the summary              | only for one screen; it starts at the newest month      |
+| form values, submitted, saving    | an unsaved draft; Cancel should throw it away           |
+
 ## Features
 
 - [x] See your expenses in a list (sample data for now)
