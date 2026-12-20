@@ -12,6 +12,7 @@
   │       └── index                  /profile      currency, about
   ├── about                          /about
   ├── new-expense  (modal)           /new-expense  covers the tabs
+  ├── edit-expense/[id]  (modal)     /edit-expense/4
   └── +not-found
 */
 import { SettingsProvider } from "@/context/settings";
@@ -27,7 +28,6 @@ export const unstable_settings = {
 
 export default function RootLayout() {
   const headerOptions = useHeaderOptions();
-
   const load = useExpensesStore((s) => s.load);
 
   useEffect(() => {
@@ -38,7 +38,16 @@ export default function RootLayout() {
     <SettingsProvider>
       <StatusBar style="auto" />
       <Stack screenOptions={headerOptions}>
-        {/* svi Stack.Screen ostaju isti */}
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="about" options={{ title: "About" }} />
+        <Stack.Screen
+          name="new-expense"
+          options={{ presentation: "modal", title: "New expense" }}
+        />
+        <Stack.Screen
+          name="edit-expense/[id]"
+          options={{ presentation: "modal", title: "Edit expense" }}
+        />
       </Stack>
     </SettingsProvider>
   );
