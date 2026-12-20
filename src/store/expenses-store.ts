@@ -1,62 +1,52 @@
-import * as api from "@/data/api";
+import { sampleExpenses } from "@/data/sample-expenses";
 import type { Expense } from "@/types";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create } from "zustand";
-
-export type LoadStatus = "idle" | "loading" | "error" | "ready";
+import { createJSONStorage, persist } from "zustand/middleware";
 
 type NewExpense = Omit<Expense, "id">;
 
 type ExpensesState = {
   expenses: Expense[];
-  status: LoadStatus;
-  load: () => Promise<void>;
-  refresh: () => Promise<void>;
-  addExpense: (input: NewExpense) => Promise<Expense>;
-  updateExpense: (id: string, input: NewExpense) => Promise<Expense>;
-  deleteExpense: (id: string) => Promise<void>;
+  hydrated: boolean;
+  addExpense: (input: NewExpense) => Expense;
+  updateExpense: (id: string, input: NewExpense) => void;
+  deleteExpense: (id: string) => void;
 };
 
-export const useExpensesStore = create<ExpensesState>()((set, get) => ({
-  expenses: [],
-  status: "idle",
+export const useExpensesStore = create<ExpensesState>()(
+  persist(
+    (set) => ({
+      expenses: sampleExpenses,
+      hydrated: false,
 
-  load: async () => {
-    if (get().status === "loading") return;
-    set({ status: "loading" });
-    try {
-      const expenses = await api.fetchExpenses();
-      set({ expenses, status: "ready" });
-    } catch {
-      set({ status: "error" });
-    }
-  },
+      addExpense: (input) => {
+        const expense: Expense = { ...input, id: String(Date.now()) };
+        set((s) => ({ expenses: [expense, ...s.expenses] }));
+        return expense;
+      },
 
-  refresh: async () => {
-    try {
-      const expenses = await api.fetchExpenses();
-      set({ expenses, status: "ready" });
-    } catch {}
-  },
+      updateExpense: (id, input) => {
+        set((s) => ({
+          expenses: s.expenses.map((e) => (e.id === id ? { ...input, id } : e)),
+        }));
+      },
 
-  addExpense: async (input) => {
-    const created = await api.saveExpense(input);
-    set((s) => ({ expenses: [created, ...s.expenses] }));
-    return created;
-  },
-
-  updateExpense: async (id, input) => {
-    const updated = await api.updateExpense(id, input);
-    set((s) => ({
-      expenses: s.expenses.map((e) => (e.id === id ? updated : e)),
-    }));
-    return updated;
-  },
-
-  deleteExpense: async (id) => {
-    await api.deleteExpense(id);
-    set((s) => ({ expenses: s.expenses.filter((e) => e.id !== id) }));
-  },
-}));
+      deleteExpense: (id) => {
+        set((s) => ({ expenses: s.expenses.filter((e) => e.id !== id) }));
+      },
+    }),
+    {
+      name: "cache-expenses",
+      storage: createJSONStorage(() => AsyncStorage),
+      partialize: (state) => ({ expenses: state.expenses }),
+      version: 1,
+      onRehydrateStorage: () => () => {
+        useExpensesStore.setState({ hydrated: true });
+      },
+    },
+  ),
+);
 
 export function useExpense(id: string) {
   return useExpensesStore((s) => s.expenses.find((e) => e.id === id));

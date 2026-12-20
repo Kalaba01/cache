@@ -1,8 +1,9 @@
 import EmptyState from "@/components/EmptyState";
 import ExpenseCard from "@/components/ExpenseCard";
 import FilterChip from "@/components/FilterChip";
+import LoadingScreen from "@/components/LoadingScreen";
 import SummaryRow from "@/components/SummaryRow";
-import { FontSize, Radius, Spacing } from "@/constants/theme";
+import { FontSize, Spacing } from "@/constants/theme";
 import { useFormatMoney } from "@/context/settings";
 import { useTheme } from "@/hooks/use-theme";
 import { useExpensesStore } from "@/store/expenses-store";
@@ -12,10 +13,8 @@ import { groupByDate } from "@/utils/group-by-date";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
-  ActivityIndicator,
   Alert,
   FlatList,
-  Pressable,
   ScrollView,
   SectionList,
   StyleSheet,
@@ -45,24 +44,12 @@ export default function Index() {
   const money = useFormatMoney();
 
   const expenses = useExpensesStore((s) => s.expenses);
-  const status = useExpensesStore((s) => s.status);
-  const load = useExpensesStore((s) => s.load);
-  const refresh = useExpensesStore((s) => s.refresh);
+  const hydrated = useExpensesStore((s) => s.hydrated);
   const deleteExpense = useExpensesStore((s) => s.deleteExpense);
 
-  const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<Filter>("All");
   const [sort, setSort] = useState<Sort>("Newest");
   const [layout, setLayout] = useState<Layout>("By day");
-
-  async function onRefresh() {
-    setRefreshing(true);
-    try {
-      await refresh();
-    } finally {
-      setRefreshing(false);
-    }
-  }
 
   function confirmDelete(expense: Expense) {
     Alert.alert("Delete expense?", `"${expense.title}" will be removed.`, [
@@ -70,13 +57,7 @@ export default function Index() {
       {
         text: "Delete",
         style: "destructive",
-        onPress: async () => {
-          try {
-            await deleteExpense(expense.id);
-          } catch {
-            Alert.alert("Could not delete", "Please try again.");
-          }
-        },
+        onPress: () => deleteExpense(expense.id),
       },
     ]);
   }
@@ -100,7 +81,7 @@ export default function Index() {
     expenses.length === 0 ? "No expenses yet" : `No ${filter} expenses`;
   const emptyMessage =
     expenses.length === 0
-      ? "Your expenses will appear here."
+      ? "Tap Add to write down your first expense."
       : "Choose another category.";
 
   const columns = width >= 900 ? 3 : width >= 600 ? 2 : 1;
@@ -108,34 +89,8 @@ export default function Index() {
     (width - 2 * Spacing.md - (columns - 1) * Spacing.md) / columns,
   );
 
-  if (status === "idle" || status === "loading") {
-    return (
-      <View style={styles.center}>
-        <ActivityIndicator size="large" color={theme.primary} />
-      </View>
-    );
-  }
-
-  if (status === "error") {
-    return (
-      <View style={styles.center}>
-        <Text style={[styles.errorText, { color: theme.text }]}>
-          Could not load expenses
-        </Text>
-        <Pressable
-          onPress={load}
-          style={({ pressed }) => [
-            styles.button,
-            { backgroundColor: theme.primary },
-            pressed && styles.pressed,
-          ]}
-        >
-          <Text style={[styles.buttonText, { color: theme.onPrimary }]}>
-            Try again
-          </Text>
-        </Pressable>
-      </View>
-    );
+  if (!hydrated) {
+    return <LoadingScreen />;
   }
 
   const listHeader = (
@@ -189,8 +144,6 @@ export default function Index() {
       <SectionList
         sections={sections}
         keyExtractor={(expense) => expense.id}
-        refreshing={refreshing}
-        onRefresh={onRefresh}
         stickySectionHeadersEnabled
         renderItem={({ item }) => (
           <ExpenseCard
@@ -229,8 +182,6 @@ export default function Index() {
       columnWrapperStyle={columns > 1 ? styles.columns : undefined}
       data={sorted}
       keyExtractor={(expense) => expense.id}
-      refreshing={refreshing}
-      onRefresh={onRefresh}
       renderItem={({ item }) => (
         <ExpenseCard
           expense={item}
@@ -271,19 +222,4 @@ const styles = StyleSheet.create({
   },
   sectionTitle: { fontSize: FontSize.body, fontWeight: "bold" },
   sectionTotal: { fontSize: FontSize.body },
-  center: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: Spacing.md,
-    padding: Spacing.lg,
-  },
-  errorText: { fontSize: FontSize.body, textAlign: "center" },
-  button: {
-    paddingVertical: Spacing.sm,
-    paddingHorizontal: Spacing.lg,
-    borderRadius: Radius.pill,
-  },
-  buttonText: { fontSize: FontSize.body, fontWeight: "bold" },
-  pressed: { opacity: 0.6 },
 });

@@ -22,21 +22,12 @@ export default function SummaryScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const expenses = useExpensesStore((s) => s.expenses);
-  const status = useExpensesStore((s) => s.status);
+  const hydrated = useExpensesStore((s) => s.hydrated);
   const [pickedMonth, setPickedMonth] = useState<string | null>(null);
   const money = useFormatMoney();
 
-  if (status === "idle" || status === "loading") {
+  if (!hydrated) {
     return <LoadingScreen />;
-  }
-
-  if (status === "error") {
-    return (
-      <EmptyState
-        title="Could not load expenses"
-        message="Go to the Expenses tab and tap Try again."
-      />
-    );
   }
 
   if (expenses.length === 0) {

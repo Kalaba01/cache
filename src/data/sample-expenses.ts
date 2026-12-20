@@ -1,6 +1,6 @@
 import type { Expense } from "@/types";
 
-export const expenses: Expense[] = [
+export const sampleExpenses: Expense[] = [
   {
     id: "1",
     title: "Groceries",

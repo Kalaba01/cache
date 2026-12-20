@@ -10,7 +10,7 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 export default function EditExpenseScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const status = useExpensesStore((s) => s.status);
+  const hydrated = useExpensesStore((s) => s.hydrated);
   const updateExpense = useExpensesStore((s) => s.updateExpense);
   const expense = useExpense(id);
 
@@ -23,7 +23,7 @@ export default function EditExpenseScreen() {
   }
 
   async function update(values: ExpenseFormValues) {
-    await updateExpense(id, formToExpense(values));
+    updateExpense(id, formToExpense(values));
     close();
   }
 
@@ -36,7 +36,7 @@ export default function EditExpenseScreen() {
     />
   );
 
-  if (status === "idle" || status === "loading") {
+  if (!hydrated) {
     return (
       <>
         {header}
@@ -45,19 +45,13 @@ export default function EditExpenseScreen() {
     );
   }
 
-  if (status === "error" || !expense) {
+  if (!expense) {
     return (
       <>
         {header}
         <EmptyState
-          title={
-            status === "error" ? "Could not load expenses" : "Expense not found"
-          }
-          message={
-            status === "error"
-              ? "Close this and try again from the list."
-              : "It may have been deleted, or the link is wrong."
-          }
+          title="Expense not found"
+          message="It may have been deleted, or the link is wrong."
         />
       </>
     );

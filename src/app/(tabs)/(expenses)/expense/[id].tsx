@@ -11,7 +11,7 @@ export default function ExpenseDetailsScreen() {
   const theme = useTheme();
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const status = useExpensesStore((s) => s.status);
+  const hydrated = useExpensesStore((s) => s.hydrated);
   const expense = useExpense(id);
 
   function backToList() {
@@ -22,23 +22,11 @@ export default function ExpenseDetailsScreen() {
     }
   }
 
-  if (status === "idle" || status === "loading") {
+  if (!hydrated) {
     return (
       <>
         <Stack.Screen options={{ title: "" }} />
         <LoadingScreen />
-      </>
-    );
-  }
-
-  if (status === "error") {
-    return (
-      <>
-        <Stack.Screen options={{ title: "" }} />
-        <EmptyState
-          title="Could not load expenses"
-          message="Go back to the list and tap Try again."
-        />
       </>
     );
   }
