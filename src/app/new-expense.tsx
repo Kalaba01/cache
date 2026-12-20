@@ -1,6 +1,7 @@
 import CancelButton from "@/components/CancelButton";
 import ExpenseForm from "@/components/ExpenseForm";
 import { useExpensesStore } from "@/store/expenses-store";
+import { useSettingsStore } from "@/store/settings-store";
 import type { ExpenseFormValues } from "@/types";
 import { emptyExpenseValues, formToExpense } from "@/utils/expense-form";
 import { Stack, useRouter } from "expo-router";
@@ -8,6 +9,8 @@ import { Stack, useRouter } from "expo-router";
 export default function NewExpenseScreen() {
   const router = useRouter();
   const addExpense = useExpensesStore((s) => s.addExpense);
+  const lastCategory = useSettingsStore((s) => s.lastCategory);
+  const setLastCategory = useSettingsStore((s) => s.setLastCategory);
 
   function close() {
     if (router.canGoBack()) {
@@ -18,7 +21,8 @@ export default function NewExpenseScreen() {
   }
 
   async function create(values: ExpenseFormValues) {
-    await addExpense(formToExpense(values));
+    const expense = addExpense(formToExpense(values));
+    setLastCategory(expense.category);
     close();
   }
 
@@ -31,7 +35,7 @@ export default function NewExpenseScreen() {
         }}
       />
       <ExpenseForm
-        initialValues={emptyExpenseValues()}
+        initialValues={emptyExpenseValues(lastCategory)}
         submitLabel="Save expense"
         onSubmit={create}
       />

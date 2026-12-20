@@ -51,6 +51,7 @@ Saved:
 
 - **expenses**: everything the user added, edited or deleted
 - **currency**: the label picked on the Profile tab
+- **last category**: the form starts with the category you used last time
 
 Not saved:
 
@@ -79,7 +80,8 @@ Not saved:
 - [x] Every change shows up on every screen right away (one shared store)
 - [x] Data saved on the device, so expenses are still there after the app is closed
 - [x] Reset to the sample expenses from the Profile tab
-- [x] Pick a currency (BAM, EUR or USD) and see it next to every amount (not saved yet)
+- [x] Pick a currency (BAM, EUR or USD) and see it next to every amount
+- [x] The form picks the category you used last
 - [ ] Log in and sign up with email and password
 - [ ] Attach a receipt photo from the camera or gallery
 - [ ] Save expenses online so they follow your account

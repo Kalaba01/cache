@@ -2,18 +2,19 @@ import type { Category, Expense, ExpenseFormValues } from "@/types";
 import { today } from "@/utils/format";
 import { parseAmount } from "@/utils/validate-expense";
 
-export function emptyExpenseValues(): ExpenseFormValues {
+export function emptyExpenseValues(
+  category: Category | null = null,
+): ExpenseFormValues {
   return {
     title: "",
     date: today(),
     amount: "",
-    category: null,
+    category,
     hasNote: false,
     note: "",
   };
 }
 
-// poziva se tek kad je validacija prošla
 export function formToExpense(values: ExpenseFormValues): Omit<Expense, "id"> {
   const note = values.note.trim();
   return {

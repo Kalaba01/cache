@@ -1,14 +1,10 @@
+import type { Currency } from "@/store/settings-store";
+import { CURRENCY_LABELS, useSettingsStore } from "@/store/settings-store";
 import type { ReactNode } from "react";
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext } from "react";
 
-export type Currency = "BAM" | "EUR" | "USD";
-export const CURRENCIES: Currency[] = ["BAM", "EUR", "USD"];
-
-export const CURRENCY_LABELS: Record<Currency, string> = {
-  BAM: "KM",
-  EUR: "EUR",
-  USD: "USD",
-};
+export { CURRENCIES, CURRENCY_LABELS } from "@/store/settings-store";
+export type { Currency } from "@/store/settings-store";
 
 type Settings = {
   currency: Currency;
@@ -18,7 +14,8 @@ type Settings = {
 const SettingsContext = createContext<Settings | null>(null);
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [currency, setCurrency] = useState<Currency>("BAM");
+  const currency = useSettingsStore((s) => s.currency);
+  const setCurrency = useSettingsStore((s) => s.setCurrency);
 
   return (
     <SettingsContext value={{ currency, setCurrency }}>
