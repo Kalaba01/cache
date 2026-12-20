@@ -64,13 +64,11 @@ Not saved:
 
 ## Features
 
-- [x] See your expenses in a list (sample data for now)
+- [x] See your expenses in a list (sample expenses on the first start)
 - [x] See expenses grouped by day, with a total for each day
 - [x] Quick totals above the list: number of expenses, total spent and top category
 - [x] Light and dark mode that follows your phone's setting
 - [x] Layout that fits small phones, large phones and tablets
-- [x] A loading spinner, and a Try again button if loading fails
-- [x] Pull the list down to refresh it
 - [x] Show only one category, and sort by newest or highest amount
 - [x] Tap an expense to see all its details
 - [x] A friendly page for wrong links, and details that open straight from a link
@@ -79,8 +77,9 @@ Not saved:
 - [x] Add and edit expenses, with checks on the form
 - [x] Long press an expense to delete it, with a confirmation first
 - [x] Every change shows up on every screen right away (one shared store)
-- [x] Pick a currency (BAM, EUR or USD) (not saved yet)
-- [ ] Keep expenses and settings after the app is closed
+- [x] Data saved on the device, so expenses are still there after the app is closed
+- [x] Reset to the sample expenses from the Profile tab
+- [x] Pick a currency (BAM, EUR or USD) and see it next to every amount (not saved yet)
 - [ ] Log in and sign up with email and password
 - [ ] Attach a receipt photo from the camera or gallery
 - [ ] Save expenses online so they follow your account
